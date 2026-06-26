@@ -6,6 +6,7 @@ from .rtdetr import RTDETR
 from .matcher import HungarianMatcher
 from .hybrid_encoder import HybridEncoder, P2AuxHybridEncoder
 from .hybrid_encoder_P2 import HybridEncoderP2
+from .condition_p2aux import ConditionP2AuxHybridEncoder
 from .rtdetr_decoder import RTDETRTransformer
 from .rtdetr_criterion import RTDETRCriterion
 from .rtdetr_postprocessor import RTDETRPostProcessor

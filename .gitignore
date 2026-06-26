@@ -16,3 +16,17 @@ events.out.tfevents.*
 .DS_Store
 .vscode/
 .idea/
+
+# Local datasets and generated media
+dataset/
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+# Generated experiment artifacts anywhere in the tree
+**/output/
+**/weights/

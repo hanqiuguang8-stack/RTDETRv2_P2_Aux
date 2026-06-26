@@ -712,10 +712,413 @@ best - last 差异
 
 | Exp | Init | p2_alpha | fuse | detach | Best epoch | AP | AP50 | AP75 | APs | APm | APl | AR100 | ARs | ARm | ARl |
 |---|---|---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| V0 | Original COCO | - | - | - |  |  |  |  |  |  |  |  |  |  |  |
-| V1 | COCO-P2Aux ep22 | 0.1 | add | False |  |  |  |  |  |  |  |  |  |  |  |
-| V2 | COCO-P2Aux ep22 | 0.05 | add | False |  |  |  |  |  |  |  |  |  |  |  |
+| V0 | Original COCO | - | - | - | 70 | 0.3529 | 0.5659 | 0.3620 | 0.2590 | 0.4749 | 0.6805 | 0.5144 | 0.4291 | 0.6376 | 0.8120 |
+| V1 | COCO-P2Aux ep22 | 0.1 | add | False | 71 | 0.3530 | 0.5653 | 0.3650 | 0.2597 | 0.4750 | 0.6493 | 0.5158 | 0.4314 | 0.6400 | 0.8024 |
+| V2-weak | COCO-P2Aux ep22 | 0.05 | add | False |  |  |  |  |  |  |  |  |  |  |  |
 | V3 | COCO-P2Aux ep22 | 0.1 | gate | False |  |  |  |  |  |  |  |  |  |  |  |
+| V2-diagnostic | Original COCO | 0.5 | add | False | 70 | 0.3532 | 0.5664 | 0.3635 | 0.2603 | 0.4768 | 0.6870 | 0.5133 | 0.4286 | 0.6386 | 0.8073 |
+
+### 14.1 已完成结果记录：V1 P2Aux-add
+
+记录日期：2026-06-17
+
+实验目录：
+
+```text
+/home/wang.kui/proj/RTDETR/RTDETR_P2Aux
+```
+
+配置文件：
+
+```text
+configs/rtdetrv2/visdrone/rtdetrv2_r50vd_visdrone_1024_v1_p2aux_add_a01_gpu3_bs4.yml
+```
+
+输出目录：
+
+```text
+output/visdrone_p2aux_finetune/V1_p2aux_add_a01_gpu3_bs4
+```
+
+日志文件：
+
+```text
+log_p2aux_visdrone_v1_gpu3_bs4.txt
+output/visdrone_p2aux_finetune/V1_p2aux_add_a01_gpu3_bs4/log.txt
+```
+
+初始化权重：
+
+```text
+output/rtdetrv2_r50vd_6x_coco_p2aux/best.pth
+```
+
+关键训练设置：
+
+```text
+GPU: 3
+input size: 1024 x 1024
+seed: 42
+AMP: enabled
+train batch size: 4
+val batch size: 8
+epochs: 72
+num_queries: 300
+decoder feature levels: 3, [8, 16, 32]
+p2_alpha: 0.1
+p2_fuse_type: add
+p2_detach: False
+optimizer: AdamW
+backbone lr: 5e-6
+base lr: 2.5e-5
+weight decay: 1e-4
+```
+
+权重加载情况：
+
+```text
+missed: []
+unmatched:
+  decoder.anchors
+  decoder.valid_mask
+  decoder.denoising_class_embed.weight
+  decoder.enc_score_head.weight / bias
+  decoder.dec_score_head.*.weight / bias
+```
+
+这些 unmatched key 属于预期情况，主要来自：
+
+```text
+1. COCO 80 类分类头迁移到 VisDrone 10 类；
+2. eval_spatial_size 从 COCO 640 改为 VisDrone 1024，anchors / valid_mask 尺寸变化。
+```
+
+训练资源与耗时：
+
+```text
+trainable parameters: 44,556,323
+max GPU memory: 15,546 MB
+training time: 13:02:03
+```
+
+最终 best 结果：
+
+| 指标 | V1 P2Aux-add |
+|---|---:|
+| best epoch | 71 |
+| AP@[0.50:0.95] | 0.3530 |
+| AP50 | 0.5653 |
+| AP75 | 0.3650 |
+| AP small | 0.2597 |
+| AP medium | 0.4750 |
+| AP large | 0.6493 |
+| AR100 | 0.5158 |
+| AR small | 0.4314 |
+| AR medium | 0.6400 |
+| AR large | 0.8024 |
+
+last epoch 与 best epoch 相同：
+
+```text
+best epoch = 71
+last epoch = 71
+best - last = 0
+```
+
+阶段性结论（更新于 2026-06-18）：
+
+```text
+V1 已完成，并且训练过程稳定，没有出现中途崩溃或显存不足。
+在相同 1024 输入、seed=42、batch size、epoch 设置下，V1 与原始 RT-DETRv2 baseline 基本打平。
+当前不能证明 V1 的收益主要来自 P2Aux 结构；更合理的判断是：1024 输入和对齐训练设置已经提供了主要收益，P2Aux-add-a01 的边际增益非常小。
+```
+
+### 14.2 已完成结果记录：V0 official RT-DETRv2 baseline
+
+记录日期：2026-06-18
+
+实验目录：
+
+```text
+/home/wang.kui/proj/RTDETR/RT-DETRv2/rtdetrv2_pytorch
+```
+
+配置文件：
+
+```text
+configs/rtdetrv2/visdrone/rtdetrv2_r50vd_visdrone_1024_baseline_coco_bs4_seed42.yml
+```
+
+输出目录：
+
+```text
+output/visdrone_baseline_finetune/rtdetrv2_r50vd_official_coco_1024_bs4_seed42
+```
+
+初始化权重：
+
+```text
+/home/wang.kui/proj/RTDETR/RT-DETR_copy copy/rtdetrv2_r50vd_6x_coco_ema.pth
+```
+
+关键训练设置：
+
+```text
+input size: 1024 x 1024
+seed: 42
+AMP: enabled
+train batch size: 4
+val batch size: 8
+epochs: 72
+num_queries: 300
+decoder feature levels: 3, [8, 16, 32]
+P2Aux: disabled
+```
+
+V0 best 结果：
+
+| 指标 | V0 official baseline |
+|---|---:|
+| best epoch | 70 |
+| AP@[0.50:0.95] | 0.3529 |
+| AP50 | 0.5659 |
+| AP75 | 0.3620 |
+| AP small | 0.2590 |
+| AP medium | 0.4749 |
+| AP large | 0.6805 |
+| AR100 | 0.5144 |
+| AR small | 0.4291 |
+| AR medium | 0.6376 |
+| AR large | 0.8120 |
+
+last epoch 结果：
+
+| 指标 | V0 last epoch 71 |
+|---|---:|
+| AP@[0.50:0.95] | 0.3529 |
+| AP50 | 0.5661 |
+| AP75 | 0.3616 |
+| AP small | 0.2599 |
+| AP medium | 0.4744 |
+| AP large | 0.6799 |
+| AR100 | 0.5137 |
+| AR small | 0.4300 |
+| AR medium | 0.6361 |
+| AR large | 0.8106 |
+
+### 14.3 V1 P2Aux-add 与 V0 baseline 对比
+
+| 指标 | V1 - V0 |
+|---|---:|
+| AP | +0.0000 |
+| AP50 | -0.0006 |
+| AP75 | +0.0030 |
+| AP small | +0.0006 |
+| AP medium | +0.0001 |
+| AP large | -0.0312 |
+| AR100 | +0.0014 |
+| AR small | +0.0023 |
+| AR medium | +0.0025 |
+| AR large | -0.0096 |
+
+当前判断：
+
+```text
+V1 的整体 AP 与 V0 基本一致，AP75、APs、ARs 有很小提升，但幅度低于强有效性阈值。
+V1 的 APl 明显低于 V0，说明该 P2Aux-add-a01 版本可能略偏向中小目标，对大目标存在一定副作用。
+因此不能写成“P2Aux 明显提升 VisDrone”，更严谨表述应为“P2Aux 在 1024 输入公平对齐下未取得显著整体收益，仅在 AP75 / 小目标召回上有轻微改善”。
+```
+
+### 14.4 P2Aux 分支参与度诊断
+
+诊断脚本：
+
+```text
+tools/analyze_p2aux_branch.py
+```
+
+统计对象：
+
+```text
+配置: configs/rtdetrv2/visdrone/rtdetrv2_r50vd_visdrone_1024_v1_p2aux_add_a01_gpu3_bs4.yml
+权重: output/visdrone_p2aux_finetune/V1_p2aux_add_a01_gpu3_bs4/best.pth
+验证集: VisDrone2019-DET-val, 548 images
+结果文件: output/visdrone_p2aux_finetune/V1_p2aux_add_a01_gpu3_bs4/p2aux_branch_stats_full.json
+```
+
+统计结果：
+
+| 统计项 | 数值 |
+|---|---:|
+| `||0.1 * Gate * Detail|| / ||F3||` global L2 | 0.0538 |
+| batch mean ratio | 0.0553 |
+| batch min / max ratio | 0.0383 / 0.0809 |
+| Gate mean | 0.6144 |
+| Gate std | 0.2390 |
+| Gate min / max | 0.0010 / 0.9956 |
+| F3 RMS | 0.9742 |
+| Detail RMS | 0.7155 |
+| Delta RMS | 0.0524 |
+
+诊断结论：
+
+```text
+P2 分支不是完全沉默：Gate 有明显响应，Detail 特征也不是零。
+但最终注入 F3 的 delta 只有 F3 全局 L2 范数的约 5.4%，属于温和扰动。
+这解释了为什么 V1 没有明显拉开 official baseline：P2Aux 当前只是轻量修饰 F3，没有让 decoder 直接使用 stride-4 P2 信息。
+```
+
+### 14.5 已完成诊断实验：V2-diagnostic P2Aux-add-a05 + official COCO
+
+该组与原计划 `V2-weak p2_alpha=0.05` 不同，是新增诊断实验，用来判断更强 P2 注入和“不经过 COCO-P2Aux stage”是否会改变结论。
+
+配置文件：
+
+```text
+configs/rtdetrv2/visdrone/rtdetrv2_r50vd_visdrone_1024_v2_p2aux_add_a05_officialcoco_gpu0_bs4.yml
+```
+
+输出目录：
+
+```text
+output/visdrone_p2aux_finetune/V2_p2aux_add_a05_officialcoco_gpu0_bs4
+```
+
+日志文件：
+
+```text
+log_p2aux_visdrone_v2_a05_officialcoco_gpu0_bs4.txt
+```
+
+初始化权重：
+
+```text
+/home/wang.kui/proj/RTDETR/RT-DETR_copy copy/rtdetrv2_r50vd_6x_coco_ema.pth
+```
+
+关键设置：
+
+```text
+input size: 1024 x 1024
+seed: 42
+AMP: enabled
+train batch size: 4
+val batch size: 8
+epochs: 72
+num_queries: 300
+decoder feature levels: 3, [8, 16, 32]
+p2_alpha: 0.5
+p2_fuse_type: add
+p2_detach: False
+```
+
+权重加载情况：
+
+```text
+matched: 727 keys
+P2Aux missed: encoder.p2_proj / encoder.p2_detail / encoder.p2_gate 全部分支参数
+unmatched: decoder anchors / valid_mask / COCO80 -> VisDrone10 class heads
+```
+
+解释：
+
+```text
+该组直接用 official COCO 权重初始化，所以新增 P2Aux 分支没有 COCO-P2Aux 预训练参数，而是从初始化开始在 VisDrone 上学习。
+如果 V2-diagnostic 优于 V0，说明 P2Aux 结构本身可能有效；
+如果仍与 V0 打平或更低，则说明当前“P2 修饰 F3”的结构上限有限，需要考虑 concat 融合或 4-level decoder。
+```
+
+训练资源与耗时：
+
+```text
+状态: 已完成
+best epoch: 70
+max GPU memory: 15,546 MB
+training time: 13:17:53
+```
+
+最终 best 结果：
+
+| 指标 | V2-diagnostic |
+|---|---:|
+| best epoch | 70 |
+| AP@[0.50:0.95] | 0.3532 |
+| AP50 | 0.5664 |
+| AP75 | 0.3635 |
+| AP small | 0.2603 |
+| AP medium | 0.4768 |
+| AP large | 0.6870 |
+| AR100 | 0.5133 |
+| AR small | 0.4286 |
+| AR medium | 0.6386 |
+| AR large | 0.8073 |
+
+last epoch 结果：
+
+| 指标 | V2-diagnostic last epoch 71 |
+|---|---:|
+| AP@[0.50:0.95] | 0.3530 |
+| AP50 | 0.5663 |
+| AP75 | 0.3630 |
+| AP small | 0.2589 |
+| AP medium | 0.4774 |
+| AP large | 0.6800 |
+| AR100 | 0.5125 |
+| AR small | 0.4269 |
+| AR medium | 0.6394 |
+| AR large | 0.8106 |
+
+V2-diagnostic 与 V0 baseline 对比：
+
+| 指标 | V2-diagnostic - V0 |
+|---|---:|
+| AP | +0.0003 |
+| AP50 | +0.0005 |
+| AP75 | +0.0015 |
+| AP small | +0.0013 |
+| AP medium | +0.0019 |
+| AP large | +0.0065 |
+| AR100 | -0.0011 |
+| AR small | -0.0005 |
+| AR medium | +0.0011 |
+| AR large | -0.0047 |
+
+V2-diagnostic 与 V1 P2Aux-add 对比：
+
+| 指标 | V2-diagnostic - V1 |
+|---|---:|
+| AP | +0.0002 |
+| AP50 | +0.0011 |
+| AP75 | -0.0015 |
+| AP small | +0.0007 |
+| AP medium | +0.0018 |
+| AP large | +0.0377 |
+| AR100 | -0.0025 |
+| AR small | -0.0028 |
+| AR medium | -0.0014 |
+| AR large | +0.0049 |
+
+权重清理结果：
+
+```text
+保留:
+  output/visdrone_p2aux_finetune/V2_p2aux_add_a05_officialcoco_gpu0_bs4/best.pth
+  output/visdrone_p2aux_finetune/V2_p2aux_add_a05_officialcoco_gpu0_bs4/checkpoint0070.pth
+
+删除:
+  其他 checkpoint*.pth
+  last.pth
+```
+
+诊断结论：
+
+```text
+V2-diagnostic 相比 V0 的 AP、APs、APm、APl 都有轻微提升，但提升幅度仍非常小，整体仍可视为基本打平。
+与 V1 相比，V2-diagnostic 的大目标 AP 明显恢复，说明 V1 的 APl 下降更可能来自 COCO-P2Aux epoch22 权重或 alpha=0.1 阶段性迁移偏置，而不是 P2Aux-add 结构必然损伤大目标。
+但是 V2-diagnostic 的 AR100 / ARs 没有超过 V0/V1，说明更强 alpha=0.5 并没有显著增强小目标召回。
+当前最稳妥结论是：在 1024 输入、seed=42、公平训练设置下，P2Aux-add 只带来极小边际收益；当前“P2 修饰 F3”的结构没有证明出明显优于 official RT-DETRv2 baseline。
+后续如果继续验证 P2 信息价值，优先考虑条件式 P2Aux、concat(F3, P2_detail)+1x1 conv，或真正 4-level decoder，而不是继续在简单 add 结构上微调 alpha。
+```
 
 ---
 
